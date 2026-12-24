@@ -1,0 +1,75 @@
+{
+  "model_version": "xgboost_rul_v1",
+  "artifact": "xgboost_rul_v1.pkl",
+  "sha256": "065e7732cd380b7f323e677343e0e10ada832bf38a0fcea10ffcbd7cccbc2dcc",
+  "framework": "xgboost==3.2.0 (XGBRegressor, saved with joblib)",
+  "target": {
+    "name": "RUL",
+    "unit": "cycles",
+    "training_min": 0,
+    "training_max": 1133
+  },
+  "evaluation": {
+    "rmse": 3.495432598317044,
+    "split": "random train_test_split(test_size=0.2, random_state=42) over 15,064 rows",
+    "caveat": "Random row split mixes cycles of the same battery into train and test; RMSE on an unseen battery is expected to be higher. This is the historical result, not a claim about the extended system."
+  },
+  "features": [
+    {
+      "name": "cycle_index",
+      "training_column": "Cycle_Index",
+      "unit": "cycle",
+      "training_min": 1.0,
+      "training_max": 1134.0
+    },
+    {
+      "name": "discharge_time_s",
+      "training_column": "Discharge Time (s)",
+      "unit": "s",
+      "training_min": 8.69,
+      "training_max": 958320.37
+    },
+    {
+      "name": "decrement_3_6_to_3_4v_s",
+      "training_column": "Decrement 3.6-3.4V (s)",
+      "unit": "s",
+      "training_min": -397645.90800017817,
+      "training_max": 406703.7680001794
+    },
+    {
+      "name": "max_voltage_discharge_v",
+      "training_column": "Max. Voltage Dischar. (V)",
+      "unit": "V",
+      "training_min": 3.043,
+      "training_max": 4.363
+    },
+    {
+      "name": "min_voltage_charge_v",
+      "training_column": "Min. Voltage Charg. (V)",
+      "unit": "V",
+      "training_min": 3.022,
+      "training_max": 4.379
+    },
+    {
+      "name": "time_at_4_15v_s",
+      "training_column": "Time at 4.15V (s)",
+      "unit": "s",
+      "training_min": -113.58400001004338,
+      "training_max": 245101.117
+    },
+    {
+      "name": "time_constant_current_s",
+      "training_column": "Time constant current (s)",
+      "unit": "s",
+      "training_min": 5.98,
+      "training_max": 880728.1
+    },
+    {
+      "name": "charging_time_s",
+      "training_column": "Charging time (s)",
+      "unit": "s",
+      "training_min": 5.98,
+      "training_max": 880728.1
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Design tokens. One neutral ramp, one accent for data, and reserved status
+   colours that always appear with a text label (never colour alone). */
+@theme {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+
+  --color-page: #f4f4f1;
+  --color-surface: #ffffff;
+  --color-sunken: #f9f9f7;
+  --color-line: #e3e3de;
+  --color-line-strong: #cfcfc8;
+  --color-ink: #191919;
+  --color-ink-2: #555550;
+  --color-ink-3: #85857e;
+
+  --color-accent: #257de0;      /* series 1 */
+  --color-accent-2: #f47230;    /* series 2 */
+
+  --color-good: #0aac23;
+  --color-warning: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+  --color-info: #6b7280;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Numbers line up in tables */
+.num { font-variant-numeric: tabular-nums; }
+
+/* Table conventions shared by every page */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th {
+  text-align: left; font-weight: 500; color: var(--color-ink-3);
+  font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+  padding: 6px 12px; border-bottom: 1px solid var(--color-line); white-space: nowrap;
+  background: var(--color-sunken);
+}
+.tbl td { padding: 7px 12px; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl tbody tr.clickable { cursor: pointer; }
+.tbl tbody tr.clickable:hover td { background: #f6f8fb; }
+.tbl tbody tr.selected td { background: #eef4fc; }
+.tbl td.r, .tbl th.r { text-align: right; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px; border: 1px solid var(--color-line-strong);
+  background: var(--color-surface); border-radius: 3px; font-size: 12px; color: var(--color-ink);
+}
+.btn:hover:not(:disabled) { border-color: var(--color-ink-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
+.btn-primary:hover:not(:disabled) { background: #333; }
+.btn-danger { color: var(--color-critical); }
+
+.field {
+  height: 28px; padding: 0 8px; border: 1px solid var(--color-line-strong);
+  border-radius: 3px; background: var(--color-surface); font-size: 12px; width: 100%;
+}
+.field:focus { outline: 2px solid #9dc8f7; outline-offset: 0; border-color: var(--color-accent); }
+
+:focus-visible { outline: 2px solid #9dc8f7; outline-offset: 1px; }

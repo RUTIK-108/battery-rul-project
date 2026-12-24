@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment / secrets (never commit real credentials)
+.env
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Research retraining output (the backend uses its own frozen copy in backend/app/ml/artifacts/)
+ml_research/models/*.pkl
+
+# Local SQLite dev database
+*.db

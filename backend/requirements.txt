@@ -1,0 +1,26 @@
+# --- Web API ---
+fastapi==0.118.*            # REST framework + automatic OpenAPI/Swagger docs
+uvicorn[standard]==0.37.*   # ASGI server that runs FastAPI
+
+# --- Database ---
+sqlalchemy==2.0.*           # ORM: Python classes <-> tables
+alembic==1.16.*             # versioned schema migrations
+psycopg[binary]==3.2.*      # PostgreSQL driver
+
+# --- Messaging ---
+paho-mqtt==2.1.*            # MQTT client (processor subscribes, API publishes commands)
+
+# --- Machine learning (pinned to the versions the model was trained with) ---
+xgboost==3.2.0
+scikit-learn==1.7.0         # used by tests to recreate the original train/test split
+pandas>=2.2,<3
+numpy>=1.26,<3
+joblib>=1.4
+
+# --- Configuration & validation ---
+pydantic>=2.7,<3
+pydantic-settings>=2.3,<3
+
+# --- Testing ---
+pytest>=8.2
+httpx>=0.27                 # required by FastAPI's TestClient

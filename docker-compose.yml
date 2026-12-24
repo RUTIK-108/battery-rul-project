@@ -1,0 +1,113 @@
+# Full stack: PostgreSQL, Mosquitto, FastAPI backend, MQTT telemetry processor,
+# vehicle simulator, React dashboard.
+#
+#   copy .env.example .env      (then set a real POSTGRES_PASSWORD)
+#   docker compose up --build
+#
+# Dashboard http://localhost:8080 · API docs http://localhost:8000/docs
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  MQTT_HOST: mosquitto
+  MQTT_PORT: "1883"
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  MAINTENANCE_RUL_THRESHOLD_CYCLES: ${MAINTENANCE_RUL_THRESHOLD_CYCLES:-150}
+  CRITICAL_RUL_THRESHOLD_CYCLES: ${CRITICAL_RUL_THRESHOLD_CYCLES:-50}
+  FAULT_TEMPERATURE_C: ${FAULT_TEMPERATURE_C:-60}
+  STALE_AFTER_SECONDS: ${STALE_AFTER_SECONDS:-30}
+  SCHEDULING_POLICY: ${SCHEDULING_POLICY:-severity_then_rul}
+  AUTO_ASSIGN_TASKS: ${AUTO_ASSIGN_TASKS:-true}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    volumes:
+      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+    ports:
+      - "${MQTT_HOST_PORT:-1883}:1883"
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -t '$$SYS/broker/uptime' -C 1 -W 3 -i healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  backend:
+    build: ./backend
+    command: ["api"]
+    environment: *backend-env
+    ports:
+      - "${API_HOST_PORT:-8000}:8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      mosquitto: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+    logging: *logging
+
+  processor:
+    build: ./backend
+    command: ["processor"]
+    environment: *backend-env
+    depends_on:
+      backend: { condition: service_healthy }     # migrations have run
+      mosquitto: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logging
+
+  simulator:
+    build: ./simulator
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      SIM_PUBLISH_INTERVAL_S: ${SIM_PUBLISH_INTERVAL_S:-2}
+      SIM_CYCLES_PER_MESSAGE: ${SIM_CYCLES_PER_MESSAGE:-3}
+      SIM_FAULT_PROBABILITY: ${SIM_FAULT_PROBABILITY:-0.0007}
+      SIM_DROPOUT_VEHICLE: ${SIM_DROPOUT_VEHICLE:-EV-106}
+    volumes:
+      - ./dataset:/data:ro
+    depends_on:
+      processor: { condition: service_started }
+      mosquitto: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logging
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${WEB_HOST_PORT:-8080}:80"
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  pgdata:
+  mosquitto_data:
